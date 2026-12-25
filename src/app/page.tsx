@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import { AlertCircle, CheckCircle, Copy } from "lucide-react";
+import { reassinar, type JWTPayload } from "@/lib/jwt";
 
 interface JWTResult {
   newJWT: string;
-  payload: Record<string, any>;
+  payload: JWTPayload;
   isExpired: boolean;
   expValue: number;
   now: number;
@@ -19,52 +20,6 @@ const JWTExpirationEditor: React.FC = () => {
   const [error, setError] = useState<string>("");
   const [copied, setCopied] = useState<boolean>(false);
 
-  const base64UrlDecode = (str: string): any => {
-    let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
-    while (base64.length % 4) {
-      base64 += "=";
-    }
-    return JSON.parse(atob(base64));
-  };
-
-  const base64UrlEncode = (obj: any) => {
-    const str = JSON.stringify(obj);
-    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-  };
-
-  const stringToArrayBuffer = (str: string) => {
-    const encoder = new TextEncoder();
-    return encoder.encode(str);
-  };
-
-  const arrayBufferToBase64Url = (buffer: any) => {
-    const bytes = new Uint8Array(buffer);
-    let binary = "";
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary)
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=/g, "");
-  };
-
-  const hmacSha256 = async (message: string, secret: string) => {
-    const key = await crypto.subtle.importKey(
-      "raw",
-      stringToArrayBuffer(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-    const signature = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      stringToArrayBuffer(message)
-    );
-    return arrayBufferToBase64Url(signature);
-  };
-
   const generateNewJWT = async () => {
     try {
       setError("");
@@ -76,26 +31,8 @@ const JWTExpirationEditor: React.FC = () => {
         return;
       }
 
-      const parts = jwt.trim().split(".");
-      if (parts.length !== 3) {
-        setError("JWT inválido. Deve ter 3 partes separadas por pontos.");
-        return;
-      }
-
-      const header = base64UrlDecode(parts[0]);
-      const payload = base64UrlDecode(parts[1]);
-
-      // Modifica a expiração
       const expValue = newExp === "" ? 0 : parseInt(newExp, 10);
-      payload.exp = expValue;
-
-      // Reconstrói o JWT
-      const newHeader = base64UrlEncode(header);
-      const newPayload = base64UrlEncode(payload);
-      const message = `${newHeader}.${newPayload}`;
-
-      const signature = await hmacSha256(message, secret);
-      const newJWT = `${message}.${signature}`;
+      const { jwt: newJWT, payload } = await reassinar(jwt, secret, expValue);
 
       const now = Math.floor(Date.now() / 1000);
       const isExpired = expValue < now;
@@ -107,8 +44,8 @@ const JWTExpirationEditor: React.FC = () => {
         expValue,
         now,
       });
-    } catch {
-      setError(`Erro ao gerar JWT`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erro ao gerar JWT");
     }
   };
 

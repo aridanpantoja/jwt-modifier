@@ -1,7 +1,3 @@
-Aqui está uma proposta de `README.md` para o seu projeto, seguindo todas as suas especificações.
-
----
-
 # Editor de Expiração de JWT (Next.js)
 
 Um editor de JWT simples e rápido construído em Next.js 16, focado em desenvolvedores que precisam decodificar, modificar o tempo de expiração (`exp`) e re-assinar um JSON Web Token (JWT) durante testes e desenvolvimento.
@@ -15,7 +11,7 @@ Basta colar seu token atual, fornecer o segredo de assinatura e definir um novo 
 ## ✨ Funcionalidades
 
 - **Decodificar:** Decodifica o _payload_ do JWT para visualização.
-- **Modificar Expiração:** Permite definir um novo tempo de expiração (ex: 1 hora, 7 dias, etc.).
+- **Modificar Expiração:** Permite definir um novo tempo de expiração em segundos Unix.
 - **Re-assinar:** Gera um novo token válido com o `payload` atualizado e a nova expiração, assinado com o segredo fornecido.
 - **Interface Limpa:** Construído com Next.js, focado na simplicidade e rapidez de uso.
 
@@ -39,7 +35,7 @@ Siga os passos abaixo para clonar e rodar o projeto em sua máquina local.
 
 ### Pré-requisitos
 
-- Node.js (v18 ou superior)
+- Node.js (v22 ou superior)
 - [pnpm](https://pnpm.io/installation) (Gerenciador de pacotes)
 
 Se você não tiver o `pnpm` instalado, pode instalá-lo globalmente com:
@@ -59,7 +55,7 @@ npm install -g pnpm
 2.  **Entre no diretório do projeto:**
 
     ```bash
-    cd SEU-REPOSITORIO
+    cd jwt-modifier
     ```
 
 3.  **Instale as dependências com `pnpm`:**
@@ -89,11 +85,12 @@ A interface é dividida em três partes principais:
 
 2.  **Segredo de Assinatura (Secret):**
 
-    - **Este é o ponto mais importante.** Você deve fornecer o segredo (ou chave privada) exato que foi usado para assinar o token originalmente.
-    - Se o segredo estiver incorreto, a verificação falhará e um novo token não poderá ser validado.
+    - **Este é o ponto mais importante.** Você deve fornecer o segredo exato que foi usado para assinar o token originalmente.
+    - O segredo não é conferido: se estiver errado, o token é gerado, mas sua API vai recusá-lo.
+    - Funciona com HS256, HS384 e HS512.
 
 3.  **Nova Expiração:**
 
-    - Defina o novo tempo de expiração desejado em ms
+    - Informe a data em segundos Unix (use 0 para um token já expirado)
 
-Após preencher os três campos, clique em "Gerar Novo Token". O novo JWT assinado aparecerá na área de resultado, pronto para ser copiado.
+Após preencher os três campos, clique em "Gerar Novo JWT". O novo JWT assinado aparecerá na área de resultado, pronto para ser copiado.
